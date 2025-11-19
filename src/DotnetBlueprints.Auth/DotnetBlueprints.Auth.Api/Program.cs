@@ -1,12 +1,7 @@
-using DotnetBlueprints.Auth.Infrastructure;
 using DotnetBlueprints.Auth.Api;
 using DotnetBlueprints.Auth.Application;
+using DotnetBlueprints.Auth.Infrastructure;
 using Serilog;
-using DotnetBlueprints.Sales.Infrastructure.Persistence;
-using Microsoft.EntityFrameworkCore;
-using DotnetBlueprints.Auth.Infrastructure.Persistence;
-using DotnetBlueprints.SharedKernel.Infrastructure;
-using System.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
