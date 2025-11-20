@@ -9,27 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
-
-builder.Services.AddSingleton<SseConnections>();
-builder.Services.AddSingleton<ISseDispatcher, TicketSseDispatcher>();
-builder.Services.AddHostedService<RedisBackplane>();
-
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
-builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
-    ConnectionMultiplexer.Connect(builder.Configuration.GetConnectionString("Redis")!));
-
-builder.Services.AddResponseCompression();
-builder.Services.AddCors(o => o.AddPolicy("sse", p => p
-    .AllowAnyHeader()
-    .AllowAnyMethod()
-    .AllowCredentials()
-    .WithExposedHeaders("Content-Type")
-    .SetIsOriginAllowed(_ => true)));
+builder.Services.AddSupportPresentation(builder.Configuration);
 
 var app = builder.Build();
 
@@ -48,10 +28,10 @@ if (app.Environment.IsDevelopment())
 {
     app.Use(async (ctx, next) =>
     {
-        // Eğer kimlik yoksa "fake agent" ata
+        // If no identity, assign "fake agent"
         if (!(ctx.User?.Identity?.IsAuthenticated ?? false))
         {
-            // Testte kullanacağın sabit agentId (Guid "N" formatında)
+            // Fixed agentId to use in test (Guid "N" format)
             var testAgentId = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
             var claims = new[] { new Claim("sub", testAgentId) };
             var identity = new ClaimsIdentity(claims, "DevAuth");
@@ -79,8 +59,8 @@ if (app.Environment.IsDevelopment())
 
 app.MapGet("/api/support/sse", async (HttpContext ctx, SseConnections conns) =>
 {
-    // Kim bu? → agentId
-    // Tercih: userId claim'i "sub" veya özel claim. Guid "N" formatta tutalım.
+    // Who is this? -> agentId
+    // Preference: userId claim "sub" or custom claim. Let's keep it in Guid "N" format.
     var userId = ctx.User.FindFirst("sub")?.Value;
     if (string.IsNullOrWhiteSpace(userId))
         return Results.Unauthorized();
@@ -90,7 +70,7 @@ app.MapGet("/api/support/sse", async (HttpContext ctx, SseConnections conns) =>
     ctx.Response.Headers["X-Accel-Buffering"] = "no"; // Nginx
     ctx.Response.ContentType = "text/event-stream; charset=utf-8";
 
-    // tarayıcı reconnnect interval
+    // browser reconnect interval
     await ctx.Response.WriteAsync("retry: 10000\n\n");
 
     // register

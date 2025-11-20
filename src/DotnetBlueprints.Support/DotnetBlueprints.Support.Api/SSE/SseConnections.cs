@@ -84,22 +84,22 @@ public sealed class TicketSseDispatcher : ISseDispatcher
 
     public async Task PublishAsync(TicketChangedIntegrationEvent evt, CancellationToken ct = default)
     {
-        // Hedef kullanıcı(lar)ı belirle:
-        var targets = ResolveTargets(evt); // örn. sadece AssigneeId, ya da takım/izleyici listesi.
+        // Determine target user(s):
+        var targets = ResolveTargets(evt); // e.g. only AssigneeId, or team/watcher list.
         if (!targets.Any()) return;
 
-        // SSE frame formatı:
+        // SSE frame format:
         // id: <EventId>\nevent: <EventType>\ndata: <json>\n\n
         var json = JsonSerializer.Serialize(evt, JsonOpts);
         var frame = $"id: {evt.EventId}\nevent: {evt.EventType}\ndata: {json}\n\n";
         await _connections.BroadcastToUsersAsync(targets, frame);
     }
 
-    // Basit örnek (yalnızca atanan kullanıcı):
+    // Simple example (only assigned user):
     private static IEnumerable<string> ResolveTargets(TicketChangedIntegrationEvent evt)
     {
         if (evt.AssigneeId.HasValue)
-            return new[] { evt.AssigneeId.Value.ToString("N") }; // UserId claim ile aynı formatta tut
+            return new[] { evt.AssigneeId.Value.ToString("N") }; // Keep in same format as UserId claim
         return Array.Empty<string>();
     }
 }
