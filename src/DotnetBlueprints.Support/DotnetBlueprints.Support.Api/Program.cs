@@ -1,4 +1,5 @@
 ﻿using DotnetBlueprints.SharedKernel.Domain.Events;
+using DotnetBlueprints.Support.Api;
 using DotnetBlueprints.Support.Api.SSE;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc;

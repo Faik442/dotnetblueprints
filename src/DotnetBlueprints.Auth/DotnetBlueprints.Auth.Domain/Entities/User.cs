@@ -53,6 +53,7 @@ public sealed class User : BaseEntity, IAggregateRoot
     /// </summary>
     public IReadOnlyCollection<UserRole> UserRoles => _userRoles;
 
+
     /// <summary>
     /// Marks the user as deleted (soft delete).
     /// </summary>

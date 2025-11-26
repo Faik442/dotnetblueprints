@@ -2,9 +2,9 @@
 
 namespace DotnetBlueprints.Auth.Application.Features.Company.Commands.CreateCompany;
 
-public class UpdateCompanyCommandValidator : AbstractValidator<CreateCompanyCommand>
+public class CreateCompanyCommandValidator : AbstractValidator<CreateCompanyCommand>
 {
-    public UpdateCompanyCommandValidator()
+    public CreateCompanyCommandValidator()
     {
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage("Company name is required.")
