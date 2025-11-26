@@ -84,7 +84,7 @@ public class SearchOffersQueryHandler : IRequestHandler<SearchOffersQuery, List<
             mustQueries.Add(q =>
                 q.Match(m => m
                     .Field(f => f.CompanyId)
-                    .Query(request.Status.ToString())
+                    .Query(request.CompanyId.ToString())
                 )
             );
         }
@@ -92,12 +92,18 @@ public class SearchOffersQueryHandler : IRequestHandler<SearchOffersQuery, List<
         if (request.MinTotalPrice.HasValue || request.MaxTotalPrice.HasValue)
         {
             mustQueries.Add(q =>
-                q.Range(r => r
-                    .Field(f => f.TotalPrice)
-                    .GreaterThanOrEquals(Convert.ToDouble(request.MinTotalPrice))
-                    .LessThanOrEquals(Convert.ToDouble(request.MaxTotalPrice))
-                )
-            );
+                q.Range(r =>
+                {
+                    r = r.Field(f => f.TotalPrice);
+
+                    if (request.MinTotalPrice.HasValue)
+                        r = r.GreaterThanOrEquals((double)request.MinTotalPrice.Value);
+
+                    if (request.MaxTotalPrice.HasValue)
+                        r = r.LessThanOrEquals((double)request.MaxTotalPrice.Value);
+
+                    return r;
+            }));
         }
 
         if (request.Status.HasValue)

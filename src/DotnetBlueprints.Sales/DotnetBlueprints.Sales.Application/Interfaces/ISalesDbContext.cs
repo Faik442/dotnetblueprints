@@ -3,7 +3,7 @@ using DotnetBlueprints.SharedKernel.Audit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
-namespace DotnetBlueprints.Sales.Application.Common.Interfaces;
+namespace DotnetBlueprints.Sales.Application.Interfaces;
 
 /// <summary>
 /// Abstraction for the sales module's database context. 
@@ -13,7 +13,7 @@ namespace DotnetBlueprints.Sales.Application.Common.Interfaces;
 public interface ISalesDbContext
 {
     DbSet<Offer> Offers { get; }
-    DbSet<Domain.Entities.OfferItem> OfferItems { get; }
+    DbSet<OfferItem> OfferItems { get; }
     DbSet<OutboxMessage> OutboxMessages { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

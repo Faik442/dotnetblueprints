@@ -1,4 +1,4 @@
-﻿using DotnetBlueprints.Sales.Application.Common.Interfaces;
+﻿using DotnetBlueprints.Sales.Application.Interfaces;
 using DotnetBlueprints.Sales.Domain.Entities;
 using DotnetBlueprints.SharedKernel.Audit;
 using Microsoft.EntityFrameworkCore;

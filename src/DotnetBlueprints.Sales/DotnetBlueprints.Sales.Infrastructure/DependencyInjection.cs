@@ -2,7 +2,7 @@
 using DotnetBlueprints.Elastic.Clients;
 using DotnetBlueprints.Elastic.Configuration;
 using DotnetBlueprints.Elastic.Services;
-using DotnetBlueprints.Sales.Application.Common.Interfaces;
+using DotnetBlueprints.Sales.Application.Interfaces;
 using DotnetBlueprints.Sales.Infrastructure.Audit;
 using DotnetBlueprints.Sales.Infrastructure.Persistence;
 using DotnetBlueprints.SharedKernel.Audit;
