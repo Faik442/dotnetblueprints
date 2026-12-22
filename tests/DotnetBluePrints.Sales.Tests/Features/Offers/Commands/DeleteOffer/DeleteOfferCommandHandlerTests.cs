@@ -131,7 +131,7 @@ public class DeleteOfferCommandHandlerTests
         Assert.Equal(Unit.Value, result);
 
         // Offer gerçekten soft delete olmuş mu?
-        var updated = await _realContext.Offers.FirstAsync(o => o.Id == offer.Id);
+        var updated = await _realContext.Offers.IgnoreQueryFilters().FirstAsync(o => o.Id == offer.Id);
         Assert.True(updated.IsDeleted);
 
         // Outbox kaydı oluşmuş mu?

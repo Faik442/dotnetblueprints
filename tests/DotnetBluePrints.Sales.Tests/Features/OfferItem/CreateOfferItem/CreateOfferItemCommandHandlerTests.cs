@@ -110,20 +110,8 @@ public class CreateOfferItemCommandHandlerTests
 
     private static Offer CreateOffer(Guid id)
     {
-        // Eğer Offer için düzgün bir ctor'un varsa onu kullan:
-        //
-        // var offer = new Offer("Test Offer", ...);
-        // offer.Id = id;
-        // return offer;
-        //
-        // yoksa quick & dirty reflection:
-
-        var type = typeof(Offer);
-        var offer = (Offer)Activator.CreateInstance(type, nonPublic: true)!;
-
-        var idProp = type.GetProperty("Id");
-        idProp?.SetValue(offer, id);
-
+        var offer = new Offer(Guid.NewGuid(), Guid.NewGuid(), "Test Offer", DateTime.UtcNow.AddDays(7), "tester");
+        offer.Id = id;
         return offer;
     }
 }

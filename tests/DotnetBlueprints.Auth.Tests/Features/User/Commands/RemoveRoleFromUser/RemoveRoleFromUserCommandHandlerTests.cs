@@ -86,22 +86,12 @@ public class RemoveRoleFromUserInCompanyCommandHandlerTests
 
     private static User CreateUser(Guid id)
     {
-        var type = typeof(User);
-        var user = (User)Activator.CreateInstance(type, nonPublic: true)!;
-
-        type.GetProperty("Id")?.SetValue(user, id);
-
-        return user;
+        return TestData.User(id);
     }
 
     private static Role CreateRole(Guid id)
     {
-        var type = typeof(Role);
-        var role = (Role)Activator.CreateInstance(type, nonPublic: true)!;
-
-        type.GetProperty("Id")?.SetValue(role, id);
-
-        return role;
+        return TestData.Role(id);
     }
 
     private static UserRole CreateUserRole(Guid userId, Guid roleId)

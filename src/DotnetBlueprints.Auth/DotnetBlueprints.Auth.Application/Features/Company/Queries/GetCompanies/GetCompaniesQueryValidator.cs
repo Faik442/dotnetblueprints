@@ -12,7 +12,10 @@ public class GetCompaniesQueryValidator : AbstractValidator<GetCompaniesQuery>
 {
     public GetCompaniesQueryValidator()
     {
+        RuleFor(x => x.page)
+            .GreaterThanOrEqualTo(1).WithMessage("Page must be 1 or greater.");
+
         RuleFor(x => x.pageSize)
-            .Must(x => x <= 100).WithMessage("Max page size must be equal or less than 100.");
+            .InclusiveBetween(1, 100).WithMessage("Page size must be between 1 and 100.");
     }
 }

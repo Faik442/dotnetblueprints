@@ -17,6 +17,6 @@ public class CreateRoleToCompanyCommandValidator : AbstractValidator<CreateRoleC
 
         RuleFor(x => x.Permissions)
             .NotNull().WithMessage("Permissions cannot be null.")
-            .Must(p => p.Any()).WithMessage("At least one permission must be provided.");
+            .Must(p => p is not null && p.Any()).WithMessage("At least one permission must be provided.");
     }
 }

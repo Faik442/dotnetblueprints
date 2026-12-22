@@ -1,5 +1,7 @@
 # DotnetBlueprints
 
+[![CI](https://github.com/Faik442/dotnetblueprints/actions/workflows/ci.yml/badge.svg)](https://github.com/Faik442/dotnetblueprints/actions/workflows/ci.yml)
+
 A reference **.NET 9** backend built the way I build production services: modular bounded contexts,
 **DDD + Clean Architecture + CQRS**, event-driven integration with the **Outbox pattern**, and permission-based auth.
 
@@ -25,7 +27,7 @@ Each module is split into `Domain` → `Application` → `Infrastructure` → `A
 - **Caching**: Redis (StackExchange.Redis) for role/permission lookups
 - **Auditing**: EF Core `SaveChanges` interceptor writes an audit history for every change
 - **Observability**: Serilog → Elasticsearch
-- **Tests**: xUnit, Moq, FluentAssertions, EF Core InMemory (~180 unit tests on handlers and validators)
+- **Tests**: xUnit, Moq, FluentAssertions, EF Core InMemory (182 unit tests on handlers and validators, run on every push)
 
 ## Structure
 
@@ -71,7 +73,7 @@ The values in `appsettings*.json` are local development placeholders only.
 - [x] Outbox + MassTransit flow between modules
 - [x] Audit history via EF Core interceptor
 - [x] Unit tests for Auth and Sales
-- [ ] Fix remaining failing tests and add GitHub Actions CI
+- [x] GitHub Actions CI (build + tests)
 - [ ] Docker Compose for the full stack
 - [ ] Integration tests with Testcontainers
 - [ ] Kubernetes manifests / Helm chart

@@ -82,7 +82,7 @@ public class DeleteCompanyRoleCommandHandlerTests
         // Arrange
         var roleId = Guid.NewGuid();
 
-        var role = new Role(string.Empty, new List<Guid> { Guid.NewGuid() });
+        var role = new Role("Admin", new List<Guid> { Guid.NewGuid() });
 ;
         role.Id = roleId;
 
@@ -106,12 +106,8 @@ public class DeleteCompanyRoleCommandHandlerTests
         // Assert
 
         // 1) Role gerçekten soft delete oldu mu?
-        var updatedRole = await _realContext.Roles.FirstAsync(r => r.Id == roleId);
-
-        // Delete() ne yapıyorsa ona göre assert:
-        // Örn.:
-        // Assert.True(updatedRole.IsDeleted);
-        // Assert.NotNull(updatedRole.DeletedAt);
+        var updatedRole = await _realContext.Roles.IgnoreQueryFilters().FirstAsync(r => r.Id == roleId);
+        Assert.True(updatedRole.IsDeleted);
 
         // 2) RolePermissions ve UserRoles silinmiş mi?
         Assert.False(await _realContext.RolePermissions.AnyAsync(rp => rp.RoleId == roleId));

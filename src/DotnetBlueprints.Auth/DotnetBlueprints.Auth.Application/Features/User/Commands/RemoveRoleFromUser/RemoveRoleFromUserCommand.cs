@@ -15,8 +15,11 @@ public sealed class RemoveRoleFromUserInCompanyCommandHandler : IRequestHandler<
     public async Task Handle(RemoveRoleFromUserCommand req, CancellationToken ct)
     {
         var userRoles = await _db.UserRoles
-            .FirstOrDefaultAsync(ur => ur.UserId == req.UserId && req.RoleIds.Contains(ur.RoleId), ct)
-            ?? throw new KeyNotFoundException("Membership not found.");
+            .Where(ur => ur.UserId == req.UserId && req.RoleIds.Contains(ur.RoleId))
+            .ToListAsync(ct);
+
+        if (userRoles.Count == 0)
+            throw new KeyNotFoundException("Membership not found.");
 
         _db.UserRoles.RemoveRange(userRoles);
         await _db.SaveChangesAsync(ct);

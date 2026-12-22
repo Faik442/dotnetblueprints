@@ -19,7 +19,7 @@ public class CreateRoleToCompanyCommandValidatorTests
     public void Should_Have_Error_When_RoleName_Is_Empty()
     {
         // Arrange  
-        var command = new CreateRoleCommand("someRoles", new List<Guid> { Guid.NewGuid() });
+        var command = new CreateRoleCommand("", new List<Guid> { Guid.NewGuid() });
 
         // Act  
         var result = _validator.TestValidate(command);

@@ -36,8 +36,11 @@ public sealed class DeleteCompanyRoleCommandHandler : IRequestHandler<DeleteRole
 
         role.Delete();
 
-        await _context.RolePermissions.Where(x => x.RoleId == role.Id).ExecuteDeleteAsync(cancellationToken);
-        await _context.UserRoles.Where(x => x.RoleId == role.Id).ExecuteDeleteAsync(cancellationToken);
+        // Removed in the same SaveChanges as the soft delete, so the operation is atomic.
+        _context.RolePermissions.RemoveRange(
+            await _context.RolePermissions.Where(x => x.RoleId == role.Id).ToListAsync(cancellationToken));
+        _context.UserRoles.RemoveRange(
+            await _context.UserRoles.Where(x => x.RoleId == role.Id).ToListAsync(cancellationToken));
 
         await _context.SaveChangesAsync(cancellationToken);
 

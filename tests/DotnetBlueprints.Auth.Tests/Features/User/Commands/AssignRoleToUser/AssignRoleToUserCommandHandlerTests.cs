@@ -85,31 +85,11 @@ public class AssignRoleToUserInCompanyCommandHandlerTests
 
     private static User CreateUser(Guid id)
     {
-        // Senin User entity'ne göre uyarlayacaksın.
-        // Public ctor'un varsa onu kullan:
-        //
-        // var user = new User(companyId, email, displayName, ...);
-        // user.Id = id;
-        // return user;
-        //
-        // Private ctor ise quick&dirty reflection ile:
-        var type = typeof(User);
-        var user = (User)Activator.CreateInstance(type, nonPublic: true)!;
-
-        var idProp = type.GetProperty("Id");
-        idProp?.SetValue(user, id);
-
-        return user;
+        return TestData.User(id);
     }
 
     private static Role CreateRole(Guid id)
     {
-        var type = typeof(Role);
-        var role = (Role)Activator.CreateInstance(type, nonPublic: true)!;
-
-        var idProp = type.GetProperty("Id");
-        idProp?.SetValue(role, id);
-
-        return role;
+        return TestData.Role(id);
     }
 }

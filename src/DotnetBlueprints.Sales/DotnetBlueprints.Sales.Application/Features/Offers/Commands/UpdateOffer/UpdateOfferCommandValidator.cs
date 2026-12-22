@@ -1,4 +1,5 @@
-﻿using FluentValidation;
+﻿using DotnetBlueprints.Sales.Domain.Enums;
+using FluentValidation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,7 +36,8 @@ public class UpdateOfferCommandValidator : AbstractValidator<UpdateOfferCommand>
         When(x => x.Status.HasValue, () =>
         {
             RuleFor(x => x.Status)
-                .IsInEnum();
+                .Must(s => Enum.IsDefined(typeof(OfferStatus), s!.Value))
+                .WithMessage("Status is not a valid offer status.");
         });
 
         RuleFor(x => x.UpdatedBy)

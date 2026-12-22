@@ -110,23 +110,11 @@ public class AddUserToCompanyCommandHandlerTests
 
     private static DotnetBlueprints.Auth.Domain.Entities.Company CreateCompany(Guid id)
     {
-        var type = typeof(DotnetBlueprints.Auth.Domain.Entities.Company);
-        var company = (DotnetBlueprints.Auth.Domain.Entities.Company)Activator.CreateInstance(type, nonPublic: true)!;
-
-        var idProp = type.GetProperty("Id");
-        idProp?.SetValue(company, id);
-
-        return company;
+        return TestData.Company(id);
     }
 
     private static DotnetBlueprints.Auth.Domain.Entities.Role CreateRole(Guid id)
     {
-        var type = typeof(DotnetBlueprints.Auth.Domain.Entities.Role);
-        var role = (DotnetBlueprints.Auth.Domain.Entities.Role)Activator.CreateInstance(type, nonPublic: true)!;
-
-        var idProp = type.GetProperty("Id");
-        idProp?.SetValue(role, id);
-
-        return role;
+        return TestData.Role(id);
     }
 }

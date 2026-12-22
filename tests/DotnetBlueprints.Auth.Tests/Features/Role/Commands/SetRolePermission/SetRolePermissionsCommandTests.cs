@@ -179,16 +179,13 @@ public class SetRolePermissionsCommandHandlerTests
 
     private static Role CreateRole(Guid roleId)
     {
-        var role = (Role)Activator.CreateInstance(typeof(Role), nonPublic: true)!;
-        typeof(Role).GetProperty("Id")!.SetValue(role, roleId);
-        return role;
+        return TestData.Role(roleId);
     }
 
     private static DotnetBlueprints.Auth.Domain.Entities.Permission CreatePermission(Guid id, string key)
     {
-        var perm = (DotnetBlueprints.Auth.Domain.Entities.Permission)Activator.CreateInstance(typeof(DotnetBlueprints.Auth.Domain.Entities.Permission), nonPublic: true)!;
-        typeof(DotnetBlueprints.Auth.Domain.Entities.Permission).GetProperty("Id")!.SetValue(perm, id);
-        typeof(DotnetBlueprints.Auth.Domain.Entities.Permission).GetProperty("Key")!.SetValue(perm, key);
+        var perm = new DotnetBlueprints.Auth.Domain.Entities.Permission(key);
+        perm.Id = id;
         return perm;
     }
 }

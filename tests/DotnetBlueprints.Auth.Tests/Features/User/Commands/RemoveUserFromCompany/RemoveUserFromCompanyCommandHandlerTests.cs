@@ -131,14 +131,8 @@ public class UpdateUserProfileCommandHandlerTests
 
     private static User CreateUser(Guid id, string email, string displayName, bool isDeleted)
     {
-        var type = typeof(User);
-        var user = (User)Activator.CreateInstance(type, nonPublic: true)!;
-
-        type.GetProperty("Id")?.SetValue(user, id);
-        type.GetProperty("Email")?.SetValue(user, email);
-        type.GetProperty("DisplayName")?.SetValue(user, displayName);
-        type.GetProperty("IsDeleted")?.SetValue(user, isDeleted);
-
+        var user = TestData.User(id, email: email, displayName: displayName);
+        user.IsDeleted = isDeleted;
         return user;
     }
 }
