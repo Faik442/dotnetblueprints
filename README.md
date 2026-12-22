@@ -1,90 +1,77 @@
-DotnetBlueprints
+# DotnetBlueprints
 
-Status: 🚧 Work in Progress (WIP) — under active development.
-The goal is to provide a reusable .NET 8 blueprint for real-world enterprise projects.
-Architecture follows DDD + Clean Architecture + CQRS with an event-driven approach.
+A reference **.NET 9** backend built the way I build production services: modular bounded contexts,
+**DDD + Clean Architecture + CQRS**, event-driven integration with the **Outbox pattern**, and permission-based auth.
 
-✨ Features & Scope
+> Status: work in progress. The Auth and Sales modules are the most complete; Support is the newest.
 
-Layered design: Domain, Application, Infrastructure, API
+## Modules
 
-DDD patterns: AggregateRoot, Entity, ValueObject, Domain Events
+| Module | What it does |
+|---|---|
+| **Auth** | Companies, users, roles and permissions (multi-tenant). JWT access + refresh tokens, permission-based authorization, permission cache in Redis. |
+| **Sales** | Offers and offer items with status workflow, soft delete, audit history, domain events published through an outbox. |
+| **Support** | Consumes integration events and pushes updates to clients via **Server-Sent Events**. |
+| **SharedKernel** | Base entity / aggregate types, audit interceptor, exceptions, Redis and security helpers shared by all modules. |
+| **Elastic** | Elasticsearch client wrapper used for structured log search. |
 
-CQRS & MediatR: Command/Query separation, pipeline behaviors (validation, logging, caching)
+Each module is split into `Domain` → `Application` → `Infrastructure` → `Api` projects.
 
-Data access: EF Core (migrations) + Dapper (for selected queries)
+## Tech
 
-Messaging: RabbitMQ + MassTransit, Outbox pattern
+- **.NET 9, ASP.NET Core Web API**, EF Core (SQL Server, migrations)
+- **CQRS with MediatR**: commands/queries per feature folder, pipeline behaviors (validation, logging), **FluentValidation**, AutoMapper
+- **Messaging**: **MassTransit + RabbitMQ**, transactional **Outbox** for reliable event publishing
+- **Caching**: Redis (StackExchange.Redis) for role/permission lookups
+- **Auditing**: EF Core `SaveChanges` interceptor writes an audit history for every change
+- **Observability**: Serilog → Elasticsearch
+- **Tests**: xUnit, Moq, FluentAssertions, EF Core InMemory (~180 unit tests on handlers and validators)
 
-Caching: Redis (including role/permission cache)
+## Structure
 
-Background jobs: Hangfire
-
-Observability: Serilog (+ Elastic/Graylog integration)
-
-Real-time communication: SignalR / SSE (use-case driven)
-
-Auth/Permissions: Role/Permission model, policy-based authorization
-
-CI/CD & Containers: Docker, Azure Pipelines (YAML)
-
-Example modules include Auth, Sales, and a shared SharedKernel.
-
-📁 Project Structure (overview)
+```
 src/
-  DotnetBlueprints.Auth.Domain/
-  DotnetBlueprints.Auth.Application/
-  DotnetBlueprints.Auth.Infrastructure/
-  DotnetBlueprints.Auth.Api/
-
-  DotnetBlueprints.Sales.Domain/
-  DotnetBlueprints.Sales.Application/
-  DotnetBlueprints.Sales.Infrastructure/
-  DotnetBlueprints.Sales.Api/
-
+  DotnetBlueprints.Auth/      Auth.Domain · Auth.Application · Auth.Infrastructure · Auth.Api
+  DotnetBlueprints.Sales/     Sales.Domain · Sales.Application · Sales.Infrastructure · Sales.Api
+  DotnetBlueprints.Support/   Support.Domain · Support.Application · Support.Infrastructure · Support.Api
   DotnetBlueprints.SharedKernel/
-
-build/
-  pipelines/           # Azure DevOps YAML examples
-  docker/              # Dockerfiles & compose files
-
+  DotnetBlueprints.Elastic/
 tests/
   DotnetBlueprints.Auth.Tests/
-  DotnetBlueprints.Sales.Tests/
+  DotnetBluePrints.Sales.Tests/
+```
 
-🧭 Roadmap
+## Run locally
 
- Layered architecture skeleton
+Prerequisites: .NET 9 SDK, SQL Server, Redis, RabbitMQ (Elasticsearch optional).
 
- CQRS + MediatR + Pipeline behaviors
-
- Role/Permission model and caching strategy
-
- Outbox + MassTransit basic flow
-
- Multi-module scenarios (Sales/Offer)
-
- Advanced observability (structured logging + dashboards)
-
- Integration tests & fakes
-
- End-to-end CI/CD pipeline
-
-🚀 Getting Started (Local)
-
-Prerequisites: .NET 8 SDK, Docker, SQL Server or PostgreSQL, Redis, RabbitMQ
-
-# 1) Clone the repository
+```bash
 git clone https://github.com/Faik442/dotnetblueprints.git
 cd dotnetblueprints
 
-# 2) Start required containers (example compose file)
-docker compose -f build/docker/compose.dev.yml up -d
+# Infrastructure (example)
+docker run -d -p 6379:6379 redis
+docker run -d -p 5672:5672 -p 15672:15672 rabbitmq:3-management
+docker run -d -p 1433:1433 -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=YourStrong!Passw0rd" mcr.microsoft.com/mssql/server:2022-latest
 
-# 3) Build & run (example API)
+# Your own connection string / keys go to user-secrets, not appsettings
+dotnet user-secrets set "ConnectionStrings:DotnetBlueprints_Auth" "<connection string>" --project src/DotnetBlueprints.Auth/DotnetBlueprints.Auth.Api
+
 dotnet build
-dotnet run --project src/DotnetBlueprints.Auth.Api
+dotnet test
+dotnet run --project src/DotnetBlueprints.Auth/DotnetBlueprints.Auth.Api
+```
 
+The values in `appsettings*.json` are local development placeholders only.
 
-Connection strings and secrets are managed via .env / user-secrets.
-Do not push sensitive information into the repo.
+## Roadmap
+
+- [x] Layered modules, CQRS + MediatR pipeline behaviors
+- [x] Role/permission model with Redis cache
+- [x] Outbox + MassTransit flow between modules
+- [x] Audit history via EF Core interceptor
+- [x] Unit tests for Auth and Sales
+- [ ] Fix remaining failing tests and add GitHub Actions CI
+- [ ] Docker Compose for the full stack
+- [ ] Integration tests with Testcontainers
+- [ ] Kubernetes manifests / Helm chart
